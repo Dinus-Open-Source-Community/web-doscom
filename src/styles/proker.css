@@ -1,0 +1,612 @@
+/* ==========================================================================
+   DOSCOM - Program Kerja (Kategora Section 6 Replication)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Intro Stage (Timeline Intro Scrub Animation)
+   -------------------------------------------------------------------------- */
+.proker-intro-container {
+  position: relative;
+  width: 100%;
+  height: 600vh;
+  background-color: var(--color-background, #ffffff);
+  color: var(--color-foreground, #111111);
+  z-index: 10;
+}
+
+.proker-sticky-wrapper {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-background, #ffffff);
+}
+
+/* Background image & watermark overlay */
+.proker-first-moment {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  background-color: var(--color-background, #ffffff);
+}
+
+.proker-bg-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.proker-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.04;
+  filter: grayscale(100%);
+  transform: scale(1);
+  will-change: transform;
+}
+
+.proker-bg-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(10, 132, 220, 0.12) 1px,
+    transparent 1px
+  );
+  background-size: 32px 32px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Editorial Typography */
+.proker-intro-header {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container-max-width, 1440px);
+  padding: 0 clamp(20px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.5vh, 28px);
+}
+
+.proker-badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-primary, #0a84dc);
+  font-weight: 700;
+}
+
+.proker-badge-top::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-primary, #0a84dc);
+  box-shadow: 0 0 10px rgba(10, 132, 220, 0.6);
+}
+
+.proker-title-lines {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.proker-line {
+  font-size: clamp(48px, 9.2vw, 135px);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.proker-line-1 {
+  align-self: flex-start;
+  color: var(--color-neutral-400, #a3a3a3);
+}
+
+.proker-line-2 {
+  align-self: flex-end;
+  color: var(--color-foreground, #111111);
+}
+
+.proker-line-3 {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  color: var(--color-primary, #0a84dc);
+}
+
+.proker-line-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 9999px;
+  background: rgba(10, 132, 220, 0.08);
+  border: 1px solid rgba(10, 132, 220, 0.25);
+  font-size: clamp(14px, 1.6vw, 22px);
+  letter-spacing: 0.04em;
+  color: var(--color-primary, #0a84dc);
+  vertical-align: middle;
+  font-weight: 700;
+}
+
+.proker-intro-sub {
+  max-width: 620px;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.65;
+  color: var(--color-neutral-600, #525252);
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+/* Scroll hint */
+.proker-scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500, #737373);
+  z-index: 2;
+}
+
+.proker-scroll-line {
+  width: 1.5px;
+  height: 36px;
+  background: linear-gradient(
+    to bottom,
+    var(--color-primary, #0a84dc),
+    transparent
+  );
+  animation: prokerPulse 2s infinite ease-in-out;
+}
+
+@keyframes prokerPulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scaleY(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Blue Stretch Line (Vertical then Horizontal expansion to fill screen)
+   -------------------------------------------------------------------------- */
+.proker-stretch-blue {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3px;
+  height: 0%;
+  background-color: var(--color-primary, #0a84dc);
+  box-shadow: 0 0 35px rgba(10, 132, 220, 0.6);
+  z-index: 10;
+  pointer-events: none;
+  will-change: width, height;
+}
+
+/* --------------------------------------------------------------------------
+   3. Transition Images (4 Zooming Photos from Center)
+   -------------------------------------------------------------------------- */
+.proker-transition-images {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.proker-zoom-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: scale(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.proker-zoom-img-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.proker-zoom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.4);
+  will-change: transform;
+}
+
+.proker-zoom-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(24px, 5vw, 64px);
+  z-index: 2;
+}
+
+.proker-zoom-meta {
+  max-width: var(--container-max-width, 1440px);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.proker-zoom-tag {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: var(--color-primary, #0a84dc);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.proker-zoom-title {
+  font-size: clamp(28px, 5vw, 56px);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. White Stretch Wipe (Full Height Center White Line Widening Left-Right)
+   -------------------------------------------------------------------------- */
+.proker-stretch-white {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0%;
+  height: 100%;
+  background-color: #ffffff;
+  box-shadow: 0 0 50px rgba(255, 255, 255, 0.95);
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  will-change: width, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   5. Proker Timeline Section (DST, OOTS, DU, RP)
+   -------------------------------------------------------------------------- */
+.proker-timeline-section {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-background, #ffffff);
+  color: var(--color-foreground, #111111);
+  padding: clamp(60px, 8vw, 120px) 0;
+  overflow: clip;
+  z-index: 5;
+}
+
+/* Floating Sticky Indicator */
+.proker-sticky-display {
+  position: sticky;
+  top: 100px;
+  z-index: 20;
+  pointer-events: none;
+  width: 100%;
+  padding: 0 clamp(20px, 4vw, 64px);
+  margin-bottom: -120px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.proker-sticky-ghost-code {
+  font-size: clamp(72px, 16vw, 240px);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: rgba(10, 132, 220, 0.08);
+  user-select: none;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proker-quick-nav {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border, #e5e5e5);
+  border-radius: 30px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.proker-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted-foreground, #666666);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.proker-nav-btn:hover {
+  color: var(--color-foreground, #111111);
+}
+
+.proker-nav-btn.active {
+  background: var(--color-primary, #0a84dc);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(10, 132, 220, 0.3);
+}
+
+/* Timeline Cards Container */
+.proker-timeline-list {
+  position: relative;
+  z-index: 10;
+  max-width: var(--container-max-width, 1440px);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(100px, 14vw, 200px);
+}
+
+/* Individual Proker Card - Editorial Layout */
+.proker-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  position: relative;
+}
+
+@media (max-width: 1024px) {
+  .proker-card {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+.proker-card-reverse {
+  grid-template-columns: 1fr 1.1fr;
+}
+
+.proker-card-reverse .proker-card-content {
+  order: 2;
+}
+
+.proker-card-reverse .proker-card-media {
+  order: 1;
+}
+
+@media (max-width: 1024px) {
+  .proker-card-reverse .proker-card-content {
+    order: 1;
+  }
+  .proker-card-reverse .proker-card-media {
+    order: 2;
+  }
+}
+
+/* Card Content */
+.proker-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.proker-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.proker-card-num {
+  color: var(--color-primary, #0a84dc);
+}
+
+.proker-card-cat {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--color-muted, #f4f4f4);
+  color: var(--color-foreground, #111111);
+}
+
+.proker-card-name {
+  font-size: clamp(32px, 4.5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--color-foreground, #111111);
+}
+
+.proker-card-tagline {
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.45;
+  color: var(--color-primary, #0a84dc);
+  font-weight: 500;
+}
+
+.proker-card-desc {
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.7;
+  color: var(--color-muted-foreground, #666666);
+}
+
+/* Stats Row */
+.proker-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border, #e5e5e5);
+  border-bottom: 1px solid var(--color-border, #e5e5e5);
+  margin: 4px 0;
+}
+
+.proker-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proker-stat-value {
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-foreground, #111111);
+}
+
+.proker-stat-label {
+  font-size: 12px;
+  color: var(--color-muted-foreground, #666666);
+  font-weight: 500;
+}
+
+/* Highlights List */
+.proker-highlights-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.proker-highlight-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--color-neutral-100, #f5f5f5);
+  color: var(--color-neutral-800, #262626);
+}
+
+.proker-highlight-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-primary, #0a84dc);
+}
+
+/* Media Box */
+.proker-card-media {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-neutral-100, #f5f5f5);
+}
+
+.proker-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proker-card-media:hover .proker-card-img {
+  transform: scale(1.04);
+}
+
+.proker-media-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.proker-media-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 24px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.proker-media-bottom svg {
+  flex-shrink: 0;
+}
+
+/* Responsive adjust */
+@media (max-width: 768px) {
+  .proker-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .proker-quick-nav {
+    display: none;
+  }
+  .proker-sticky-ghost-code {
+    font-size: 80px;
+  }
+}
