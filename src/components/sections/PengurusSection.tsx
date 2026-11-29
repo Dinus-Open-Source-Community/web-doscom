@@ -363,9 +363,7 @@ export function PengurusSection() {
             onClick={() => setExpanded((prev) => !prev)}
           >
             <span>
-              {expanded
-                ? "Tampilkan Lebih Sedikit"
-                : `Lihat Semua Pengurus`}
+              {expanded ? "Tampilkan Lebih Sedikit" : `Lihat Semua Pengurus`}
             </span>
             <svg
               className={`pengurus-more-chevron ${expanded ? "is-expanded" : ""}`}

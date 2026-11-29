@@ -2,6 +2,8 @@
 
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 import "../styles/landing.css";
 import { MobileDrawer, SiteFooter, StickyNav } from "../components/layout";
@@ -11,11 +13,15 @@ import {
   HeroSection,
   PengurusSection,
   PortfolioSection,
-  ServicesSection,
+  ProgramKerjaSection,
   ShowcaseSection,
   WhyUsSection,
 } from "../components/sections";
 import type { LightboxItem } from "../types/lightbox";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function Home() {
   const [stickyVisible, setStickyVisible] = useState(false);
@@ -37,8 +43,10 @@ export default function Home() {
     });
     lenisRef.current = lenis;
 
-    const onScroll = ({ scroll }: { scroll: number }) =>
+    const onScroll = ({ scroll }: { scroll: number }) => {
       setStickyVisible(scroll > 350);
+      ScrollTrigger.update();
+    };
     lenis.on("scroll", onScroll);
     onScroll({ scroll: window.scrollY });
 
@@ -137,7 +145,7 @@ export default function Home() {
         onScrollTo={scrollToSection}
         onOpenLightbox={setLightbox}
       />
-      <ServicesSection />
+      <ProgramKerjaSection />
       <ShowcaseSection onOpenLightbox={setLightbox} />
       <WhyUsSection />
       <PengurusSection />
