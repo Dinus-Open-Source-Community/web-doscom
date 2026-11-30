@@ -8,7 +8,7 @@
 .proker-intro-container {
   position: relative;
   width: 100%;
-  height: 600vh;
+  height: 520vh;
   background-color: var(--color-background, #ffffff);
   color: var(--color-foreground, #111111);
   z-index: 10;
@@ -27,7 +27,7 @@
   background-color: var(--color-background, #ffffff);
 }
 
-/* Background image & watermark overlay */
+/* Background & Watermark */
 .proker-first-moment {
   position: absolute;
   inset: 0;
@@ -49,72 +49,43 @@
   pointer-events: none;
 }
 
-.proker-bg-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.04;
-  filter: grayscale(100%);
-  transform: scale(1);
-  will-change: transform;
-}
-
 .proker-bg-grid-pattern {
   position: absolute;
   inset: 0;
   background-image: radial-gradient(
-    rgba(10, 132, 220, 0.12) 1px,
+    rgba(10, 132, 220, 0.08) 1px,
     transparent 1px
   );
-  background-size: 32px 32px;
-  opacity: 0.5;
+  background-size: 36px 36px;
+  opacity: 0.6;
   pointer-events: none;
 }
 
-/* Editorial Typography */
+/* Editorial Typography: Balanced 3-Line Layout */
 .proker-intro-header {
   position: relative;
   z-index: 2;
   width: 100%;
   max-width: var(--container-max-width, 1440px);
-  padding: 0 clamp(20px, 4vw, 64px);
+  padding: 0 clamp(24px, 5vw, 80px);
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 2.5vh, 28px);
-}
-
-.proker-badge-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--color-primary, #0a84dc);
-  font-weight: 700;
-}
-
-.proker-badge-top::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--color-primary, #0a84dc);
-  box-shadow: 0 0 10px rgba(10, 132, 220, 0.6);
+  justify-content: center;
 }
 
 .proker-title-lines {
   display: flex;
   flex-direction: column;
-  line-height: 0.88;
+  gap: clamp(16px, 2.8vh, 36px);
+  line-height: 0.92;
   letter-spacing: -0.04em;
   font-weight: 800;
   text-transform: uppercase;
+  width: 100%;
 }
 
 .proker-line {
-  font-size: clamp(48px, 9.2vw, 135px);
+  font-size: clamp(48px, 8.8vw, 130px);
   white-space: nowrap;
   will-change: transform;
 }
@@ -131,78 +102,12 @@
 
 .proker-line-3 {
   align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(12px, 2vw, 28px);
   color: var(--color-primary, #0a84dc);
-}
-
-.proker-line-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 18px;
-  border-radius: 9999px;
-  background: rgba(10, 132, 220, 0.08);
-  border: 1px solid rgba(10, 132, 220, 0.25);
-  font-size: clamp(14px, 1.6vw, 22px);
-  letter-spacing: 0.04em;
-  color: var(--color-primary, #0a84dc);
-  vertical-align: middle;
-  font-weight: 700;
-}
-
-.proker-intro-sub {
-  max-width: 620px;
-  font-size: clamp(15px, 1.4vw, 18px);
-  line-height: 1.65;
-  color: var(--color-neutral-600, #525252);
-  font-weight: 400;
-  margin-top: 4px;
-}
-
-/* Scroll hint */
-.proker-scroll-hint {
-  position: absolute;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-neutral-500, #737373);
-  z-index: 2;
-}
-
-.proker-scroll-line {
-  width: 1.5px;
-  height: 36px;
-  background: linear-gradient(
-    to bottom,
-    var(--color-primary, #0a84dc),
-    transparent
-  );
-  animation: prokerPulse 2s infinite ease-in-out;
-}
-
-@keyframes prokerPulse {
-  0%,
-  100% {
-    opacity: 0.2;
-    transform: scaleY(0.6);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
+  margin-left: clamp(24px, 6vw, 120px);
 }
 
 /* --------------------------------------------------------------------------
-   2. Blue Stretch Line (Vertical then Horizontal expansion to fill screen)
+   2. Solid Blue Stretch Line (No glow, flat solid #0a84dc)
    -------------------------------------------------------------------------- */
 .proker-stretch-blue {
   position: absolute;
@@ -211,14 +116,14 @@
   width: 3px;
   height: 0%;
   background-color: var(--color-primary, #0a84dc);
-  box-shadow: 0 0 35px rgba(10, 132, 220, 0.6);
+  box-shadow: none;
   z-index: 10;
   pointer-events: none;
   will-change: width, height;
 }
 
 /* --------------------------------------------------------------------------
-   3. Transition Images (4 Zooming Photos from Center)
+   3. Transition Images (4 Zooming Photos from Center, Clean & Solid)
    -------------------------------------------------------------------------- */
 .proker-transition-images {
   position: absolute;
@@ -227,6 +132,9 @@
   height: 100%;
   z-index: 20;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .proker-zoom-card {
@@ -237,8 +145,8 @@
   height: 100%;
   overflow: hidden;
   transform: scale(0);
-  opacity: 0;
-  will-change: transform, opacity;
+  opacity: 1;
+  will-change: transform;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -254,359 +162,346 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.4);
+  transform: scale(1.35);
   will-change: transform;
 }
 
-.proker-zoom-overlay {
+/* --------------------------------------------------------------------------
+   4. Solid White Reveal Layer & Curtain Intro (Image 4)
+   -------------------------------------------------------------------------- */
+.proker-white-reveal-layer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.2) 0%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: clamp(24px, 5vw, 64px);
-  z-index: 2;
-}
-
-.proker-zoom-meta {
-  max-width: var(--container-max-width, 1440px);
   width: 100%;
+  height: 100%;
+  background-color: var(--color-background, #ffffff);
+  z-index: 30;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%);
+  will-change: clip-path;
+  pointer-events: auto;
+}
+
+.proker-curtain-intro {
+  text-align: center;
+  max-width: 860px;
   margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 40px);
+  will-change: transform, opacity;
 }
 
-.proker-zoom-tag {
-  display: inline-block;
-  padding: 5px 14px;
-  border-radius: 6px;
-  background: var(--color-primary, #0a84dc);
-  color: #ffffff;
-  font-size: 12px;
+.proker-curtain-label {
+  display: block;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  color: var(--color-neutral-400, #999999);
+  margin-bottom: clamp(14px, 2.2vh, 24px);
 }
 
-.proker-zoom-title {
-  font-size: clamp(28px, 5vw, 56px);
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: -0.03em;
-  margin: 0;
+.proker-curtain-headline {
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-foreground, #111111);
 }
 
-/* --------------------------------------------------------------------------
-   4. White Stretch Wipe (Full Height Center White Line Widening Left-Right)
-   -------------------------------------------------------------------------- */
+.proker-curtain-headline em {
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
 .proker-stretch-white {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 0%;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
   height: 100%;
   background-color: #ffffff;
-  box-shadow: 0 0 50px rgba(255, 255, 255, 0.95);
-  z-index: 30;
+  box-shadow: none;
+  z-index: 31;
   pointer-events: none;
   opacity: 0;
-  will-change: width, opacity;
+  will-change: opacity;
 }
 
 /* --------------------------------------------------------------------------
-   5. Proker Timeline Section (DST, OOTS, DU, RP)
+   5. Proker Timeline Section (Kategora Section 6 Clean Replication)
    -------------------------------------------------------------------------- */
 .proker-timeline-section {
   position: relative;
   width: 100%;
   background-color: var(--color-background, #ffffff);
   color: var(--color-foreground, #111111);
-  padding: clamp(60px, 8vw, 120px) 0;
-  overflow: clip;
+  padding: clamp(40px, 6vh, 80px) 0 clamp(100px, 14vh, 200px);
   z-index: 5;
 }
 
-/* Floating Sticky Indicator */
-.proker-sticky-display {
-  position: sticky;
-  top: 100px;
-  z-index: 20;
+/* Sticky Left Sidebar (Menempel di kiri-tengah layar) */
+.proker-sticky-sidebar {
+  position: fixed;
+  left: clamp(24px, 4vw, 56px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
   pointer-events: none;
-  width: 100%;
-  padding: 0 clamp(20px, 4vw, 64px);
-  margin-bottom: -120px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
-.proker-sticky-ghost-code {
-  font-size: clamp(72px, 16vw, 240px);
-  font-weight: 900;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  color: rgba(10, 132, 220, 0.08);
-  user-select: none;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+.proker-sticky-sidebar.visible {
+  opacity: 1;
+  visibility: visible;
 }
 
-.proker-quick-nav {
+@media (max-width: 960px) {
+  .proker-sticky-sidebar {
+    display: none;
+  }
+}
+
+.proker-year-list {
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--color-border, #e5e5e5);
-  border-radius: 30px;
-  padding: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  gap: 16px;
 }
 
-.proker-nav-btn {
-  display: flex;
+.proker-year-btn {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: 20px;
   font-size: 13px;
-  font-weight: 700;
-  color: var(--color-muted-foreground, #666666);
-  transition: all 0.25s ease;
+  font-weight: 500;
+  color: var(--color-neutral-400, #999999);
+  background: transparent;
+  border: none;
+  padding: 0;
   cursor: pointer;
+  transition: all 0.25s ease;
 }
 
-.proker-nav-btn:hover {
+.proker-year-btn:hover {
   color: var(--color-foreground, #111111);
 }
 
-.proker-nav-btn.active {
-  background: var(--color-primary, #0a84dc);
+.proker-year-btn.active {
+  color: var(--color-foreground, #111111);
+  font-weight: 700;
+}
+
+.proker-year-bullet {
+  opacity: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-foreground, #111111);
+  transition: opacity 0.2s ease;
+}
+
+.proker-year-btn.active .proker-year-bullet {
+  opacity: 1;
+}
+
+/* Central Pinned Acronym: Locked in screen center, turns white over photo, black over white bg */
+.proker-central-code {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-style: italic;
+  font-size: clamp(100px, 15vw, 220px);
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(10, 132, 220, 0.3);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  user-select: none;
+  z-index: 35;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s ease;
+}
+
+.proker-central-code.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.proker-code-text {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Timeline Body */
+.proker-timeline-body {
+  position: relative;
+  width: 100%;
 }
 
 /* Timeline Cards Container */
 .proker-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(80px, 12vh, 160px);
+  width: 100%;
+}
+
+/* Individual Kategora Card - Balanced 3-Column Layout:
+   Column 1 (1fr): Left spacer
+   Column 2 (auto): Centered 3:4 Photo
+   Column 3 (1fr): Sticky Editorial Info
+*/
+.kategora-card {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: flex-start;
   position: relative;
-  z-index: 10;
-  max-width: var(--container-max-width, 1440px);
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 64px);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(100px, 14vw, 200px);
+  min-height: 140vh;
+  padding: clamp(60px, 8vh, 120px) clamp(20px, 4vw, 40px);
 }
 
-/* Individual Proker Card - Editorial Layout */
-.proker-card {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
+.kategora-card-spacer {
+  width: 100%;
+}
+
+/* Center Column: 3:4 Portrait Photo Container */
+.kategora-card-visual {
   position: relative;
-}
-
-@media (max-width: 1024px) {
-  .proker-card {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-}
-
-.proker-card-reverse {
-  grid-template-columns: 1fr 1.1fr;
-}
-
-.proker-card-reverse .proker-card-content {
-  order: 2;
-}
-
-.proker-card-reverse .proker-card-media {
-  order: 1;
-}
-
-@media (max-width: 1024px) {
-  .proker-card-reverse .proker-card-content {
-    order: 1;
-  }
-  .proker-card-reverse .proker-card-media {
-    order: 2;
-  }
-}
-
-/* Card Content */
-.proker-card-content {
+  width: clamp(320px, 32vw, 460px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.proker-card-meta {
-  display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  justify-content: center;
 }
 
-.proker-card-num {
-  color: var(--color-primary, #0a84dc);
-}
-
-.proker-card-cat {
-  padding: 4px 12px;
-  border-radius: 9999px;
-  background: var(--color-muted, #f4f4f4);
-  color: var(--color-foreground, #111111);
-}
-
-.proker-card-name {
-  font-size: clamp(32px, 4.5vw, 54px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--color-foreground, #111111);
-}
-
-.proker-card-tagline {
-  font-size: clamp(17px, 1.6vw, 20px);
-  line-height: 1.45;
-  color: var(--color-primary, #0a84dc);
-  font-weight: 500;
-}
-
-.proker-card-desc {
-  font-size: clamp(14px, 1.2vw, 16px);
-  line-height: 1.7;
-  color: var(--color-muted-foreground, #666666);
-}
-
-/* Stats Row */
-.proker-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  padding: 20px 0;
-  border-top: 1px solid var(--color-border, #e5e5e5);
-  border-bottom: 1px solid var(--color-border, #e5e5e5);
-  margin: 4px 0;
-}
-
-.proker-stat-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.proker-stat-value {
-  font-size: clamp(22px, 2.5vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-foreground, #111111);
-}
-
-.proker-stat-label {
-  font-size: 12px;
-  color: var(--color-muted-foreground, #666666);
-  font-weight: 500;
-}
-
-/* Highlights List */
-.proker-highlights-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.proker-highlight-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: var(--color-neutral-100, #f5f5f5);
-  color: var(--color-neutral-800, #262626);
-}
-
-.proker-highlight-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--color-primary, #0a84dc);
-}
-
-/* Media Box */
-.proker-card-media {
+/* 3:4 Masked Image */
+.kategora-img-mask {
   position: relative;
-  border-radius: 20px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-  aspect-ratio: 4 / 3;
+  border-radius: 2px;
   background-color: var(--color-neutral-100, #f5f5f5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  z-index: 2;
 }
 
-.proker-card-img {
+.kategora-card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.proker-card-media:hover .proker-card-img {
-  transform: scale(1.04);
+.kategora-img-mask:hover .kategora-card-img {
+  transform: scale(1.03);
 }
 
-.proker-media-badge {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
+/* Right Column: Sticky Editorial Info Wrap */
+.kategora-card-info-wrap {
+  width: 100%;
+  padding-left: clamp(24px, 4vw, 64px);
 }
 
-.proker-media-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 20px 24px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
-  color: #ffffff;
+.kategora-card-info {
+  position: sticky;
+  top: clamp(120px, 28vh, 220px);
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 400px;
+  z-index: 10;
+}
+
+.kategora-card-meta {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500, #737373);
+  margin-bottom: 14px;
+}
+
+.kategora-card-title {
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-foreground, #111111);
+  margin: 0 0 8px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.kategora-card-title em {
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.kategora-card-stat {
+  font-size: 15px;
   font-weight: 500;
+  color: var(--color-neutral-600, #525252);
+  margin: 0 0 28px;
 }
 
-.proker-media-bottom svg {
-  flex-shrink: 0;
+.kategora-card-desc {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--color-neutral-500, #666666);
+  margin: 0;
 }
 
-/* Responsive adjust */
-@media (max-width: 768px) {
-  .proker-stats-grid {
+/* Responsive adjustments for tablet / mobile */
+@media (max-width: 960px) {
+  .kategora-card {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 32px;
+    min-height: auto;
+    padding: 60px 20px;
   }
-  .proker-quick-nav {
+
+  .kategora-card-spacer {
     display: none;
   }
-  .proker-sticky-ghost-code {
-    font-size: 80px;
+
+  .kategora-card-visual {
+    margin: 0 auto;
+    max-width: 360px;
+  }
+
+  .kategora-card-info-wrap {
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .kategora-card-info {
+    position: static;
+    max-width: 100%;
+    align-items: center;
+  }
+
+  .proker-central-code {
+    font-size: clamp(72px, 18vw, 130px);
   }
 }
