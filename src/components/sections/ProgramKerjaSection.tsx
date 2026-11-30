@@ -16,6 +16,8 @@ export function ProgramKerjaSection() {
   const stickyWrapperRef = useRef<HTMLDivElement>(null);
   const stretchBlueRef = useRef<HTMLSpanElement>(null);
   const stretchWhiteRef = useRef<HTMLSpanElement>(null);
+  const whiteRevealRef = useRef<HTMLDivElement>(null);
+  const curtainHeaderRef = useRef<HTMLDivElement>(null);
   const firstMomentRef = useRef<HTMLDivElement>(null);
   const zoomCardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const zoomImgsRef = useRef<(HTMLDivElement | null)[]>([]);
@@ -24,6 +26,7 @@ export function ProgramKerjaSection() {
   const line3Ref = useRef<HTMLDivElement>(null);
 
   const [activeCode, setActiveCode] = useState<string>("DST");
+  const [timelineActive, setTimelineActive] = useState<boolean>(false);
 
   // GSAP Scrubbing Intro Animation
   useEffect(() => {
@@ -37,7 +40,7 @@ export function ProgramKerjaSection() {
           trigger: container,
           start: "top top",
           end: "bottom bottom",
-          scrub: 1,
+          scrub: 0.4,
         },
       });
 
@@ -45,98 +48,147 @@ export function ProgramKerjaSection() {
       tl.fromTo(
         line1Ref.current,
         { x: "3vw" },
-        { x: "-6vw", ease: "none", duration: 0.3 },
+        { x: "-6vw", ease: "none", duration: 0.2 },
         0,
       )
         .fromTo(
           line2Ref.current,
           { x: "-3vw" },
-          { x: "6vw", ease: "none", duration: 0.3 },
+          { x: "6vw", ease: "none", duration: 0.2 },
           0,
         )
         .fromTo(
           line3Ref.current,
           { x: "3vw" },
-          { x: "-5vw", ease: "none", duration: 0.3 },
+          { x: "-5vw", ease: "none", duration: 0.2 },
           0,
         );
 
-      // (b) Stretch vertical BLUE line (starts at 0.08 progress)
-      // Stretches height: 0% -> 100% of viewport
+      // (b) Stretch vertical SOLID BLUE line (starts at 0.06 progress)
       tl.to(
         stretchBlueRef.current,
         {
           height: "100%",
-          duration: 0.16,
+          duration: 0.08,
           ease: "power2.inOut",
         },
-        0.08,
+        0.06,
       );
 
-      // (c) Stretch horizontal width (starts at 0.24 progress)
-      // Expands width from 3px -> 100vw, filling screen with primary blue
+      // (c) Stretch horizontal width (starts at 0.12 progress)
+      // Expands width from 3px -> 100vw, filling screen with solid blue
       tl.to(
         stretchBlueRef.current,
         {
           width: "100%",
-          duration: 0.16,
+          duration: 0.08,
           ease: "power2.inOut",
         },
-        0.24,
+        0.12,
       );
 
       // Hide white first-moment once blue fills the screen
-      tl.set(firstMomentRef.current, { autoAlpha: 0 }, 0.4);
+      tl.set(firstMomentRef.current, { autoAlpha: 0 }, 0.2);
 
-      // (d) 4 Zooming Transition Photos bursting sequentially from center
-      // Staggered: 0.40, 0.48, 0.56, 0.64
-      const zoomOffsets = [0.4, 0.48, 0.56, 0.64];
+      // (d) 4 Zooming Transition Photos: Full 1 layar, muncul saat foto sebelumnya 10% mendekati pinggir
+      const photoDuration = 0.11;
+      const stepOffset = 0.1;
+      const baseStart = 0.2;
+      const zoomOffsets = [
+        baseStart,
+        baseStart + stepOffset,
+        baseStart + stepOffset * 2,
+        baseStart + stepOffset * 3,
+      ];
+
       zoomOffsets.forEach((startOffset, i) => {
         const card = zoomCardsRef.current[i];
         const img = zoomImgsRef.current[i];
         if (card && img) {
           tl.fromTo(
             card,
-            { scale: 0, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.12, ease: "power2.out" },
+            { scale: 0 },
+            { scale: 1, duration: photoDuration, ease: "power2.out" },
             startOffset,
           ).fromTo(
             img,
-            { scale: 1.4 },
-            { scale: 1, duration: 0.12, ease: "power2.out" },
+            { scale: 1.35 },
+            { scale: 1, duration: photoDuration, ease: "power2.out" },
             startOffset,
           );
         }
       });
 
-      // (e) White Line & Wipe Reveal ("mengulang konsep tadi, muncul garis putih full atas bawah ngebuka ke kiri kanan")
-      // White vertical line appears at 0.76 (after 4th photo reaches full)
+      // (e) Solid White Curtain Reveal & Header Animation (Image 4)
+      const wipeStart = 0.63;
+      const wipeDuration = 0.25;
+
+      // Garis putih solid 3px di tengah jahitan muncul
       tl.fromTo(
         stretchWhiteRef.current,
-        { width: "4px", opacity: 0 },
-        { width: "4px", opacity: 1, duration: 0.04, ease: "none" },
-        0.76,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.02, ease: "none" },
+        wipeStart,
       );
 
-      // White line widens horizontally to 100% width, wiping the screen into pure white
+      // White reveal layer membelah membuka dari tengah ke kiri & kanan
+      const clipObj = { progress: 0 };
+      tl.fromTo(
+        clipObj,
+        { progress: 0 },
+        {
+          progress: 1,
+          duration: wipeDuration,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            const p = clipObj.progress;
+            const left = 50 * (1 - p);
+            const right = 50 + 50 * p;
+            if (whiteRevealRef.current) {
+              const poly = `polygon(${left}% 0%, ${right}% 0%, ${right}% 100%, ${left}% 100%)`;
+              whiteRevealRef.current.style.clipPath = poly;
+              whiteRevealRef.current.style.setProperty(
+                "-webkit-clip-path",
+                poly,
+              );
+            }
+          },
+        },
+        wipeStart + 0.01,
+      );
+
+      // Header "Empat pilar..." naik sedikit secara elegan seiring tirai putih terbuka
+      tl.fromTo(
+        curtainHeaderRef.current,
+        { y: 35, opacity: 0.2 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: wipeDuration,
+          ease: "power2.out",
+        },
+        wipeStart + 0.02,
+      );
+
+      // Garis putih seam memudar seiring celah terbuka
       tl.to(
         stretchWhiteRef.current,
         {
-          width: "100%",
-          duration: 0.16,
-          ease: "power2.inOut",
+          opacity: 0,
+          duration: 0.04,
+          ease: "none",
         },
-        0.8,
+        wipeStart + 0.04,
       );
 
-      // Cleanup remaining elements at the very end
+      // Cleanup elemen transisi background di akhir scrub (0.94)
       tl.to(
         [stretchBlueRef.current, ...zoomCardsRef.current.filter(Boolean)],
         {
           autoAlpha: 0,
-          duration: 0.04,
+          duration: 0.02,
         },
-        0.96,
+        0.94,
       );
     }, introContainerRef);
 
@@ -145,18 +197,31 @@ export function ProgramKerjaSection() {
 
   // ScrollTrigger for Active Proker in Timeline
   useEffect(() => {
-    const cards = document.querySelectorAll<HTMLElement>(".proker-card");
-    if (!cards.length) return;
+    const cards = document.querySelectorAll<HTMLElement>(
+      ".proker-timeline-list .kategora-card",
+    );
 
     const ctx = gsap.context(() => {
+      // Toggle visibility of sidebar and central code only when user is inside timeline section
+      ScrollTrigger.create({
+        trigger: ".proker-timeline-section",
+        start: "top 60%",
+        end: "bottom 30%",
+        onEnter: () => setTimelineActive(true),
+        onLeave: () => setTimelineActive(false),
+        onEnterBack: () => setTimelineActive(true),
+        onLeaveBack: () => setTimelineActive(false),
+      });
+
+      // Update activeCode dynamically as each card approaches the center of viewport
       cards.forEach((card) => {
         const code = card.dataset.code;
         if (!code) return;
 
         ScrollTrigger.create({
           trigger: card,
-          start: "top center",
-          end: "bottom center",
+          start: "top center+=15%",
+          end: "bottom center-=15%",
           onEnter: () => setActiveCode(code),
           onEnterBack: () => setActiveCode(code),
         });
@@ -177,7 +242,7 @@ export function ProgramKerjaSection() {
       {/* Target anchor for navigation */}
       <div id="proker" className="sr-only" />
 
-      {/* 1. Intro Stage (600vh Scrub Animation) */}
+      {/* 1. Intro Stage (Scrub Animation) */}
       <div
         ref={introContainerRef}
         data-component="timeline-intro"
@@ -192,10 +257,6 @@ export function ProgramKerjaSection() {
             </div>
 
             <div className="proker-intro-header">
-              <div className="proker-badge-top">
-                PROGRAM KERJA STRATEGIS &bull; DOSCOM
-              </div>
-
               <div className="proker-title-lines">
                 <div ref={line1Ref} className="proker-line proker-line-1">
                   KARYA &amp; DEDIKASI
@@ -204,41 +265,13 @@ export function ProgramKerjaSection() {
                   PROGRAM KERJA
                 </div>
                 <div ref={line3Ref} className="proker-line proker-line-3">
-                  <span>UNGGULAN</span>
-                  <span className="proker-line-pill">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      role="img"
-                      aria-label="Star icon"
-                    >
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                    2026 / 2027
-                  </span>
+                  UNGGULAN
                 </div>
               </div>
-
-              <p className="proker-intro-sub">
-                Empat pilar program kerja strategis Dinus Open Source Community
-                dalam mengedukasi, mengkaderisasi talenta digital, dan
-                menyebarkan budaya open source.
-              </p>
-            </div>
-
-            <div className="proker-scroll-hint">
-              <span>Scroll untuk Jelajahi</span>
-              <div className="proker-scroll-line" />
             </div>
           </div>
 
-          {/* Center Stretch Blue Line (Stretches vertical then horizontal to fill screen) */}
+          {/* Solid Blue Stretch Line */}
           <span ref={stretchBlueRef} className="proker-stretch-blue" />
 
           {/* 4 Zooming Transition Photos from Center */}
@@ -250,6 +283,7 @@ export function ProgramKerjaSection() {
                   zoomCardsRef.current[index] = el;
                 }}
                 className="proker-zoom-card"
+                style={{ zIndex: 21 + index }}
               >
                 <div
                   ref={(el) => {
@@ -262,126 +296,108 @@ export function ProgramKerjaSection() {
                     alt={item.name}
                     fill
                     sizes="100vw"
+                    priority={index === 0}
                     className="proker-zoom-img"
                   />
-                </div>
-                <div className="proker-zoom-overlay">
-                  <div className="proker-zoom-meta">
-                    <span className="proker-zoom-tag">{item.category}</span>
-                    <h3 className="proker-zoom-title">
-                      {item.code} &mdash; {item.name}
-                    </h3>
-                  </div>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Center White Line Wipe (Stretches horizontal to fill screen with white) */}
+          {/* Solid White Reveal Layer: Membuka dari tengah menampilkan Headline (Image 4) */}
+          <div ref={whiteRevealRef} className="proker-white-reveal-layer">
+            <div ref={curtainHeaderRef} className="proker-curtain-intro">
+              <span className="proker-curtain-label">
+                P R O G R A M &nbsp; K E R J A
+              </span>
+              <h2 className="proker-curtain-headline">
+                Empat pilar dedikasi berkelanjutan dalam mengkaderisasi talenta
+                digital dan budaya <em>open source</em>
+              </h2>
+            </div>
+          </div>
+
+          {/* Solid White Line Seam */}
           <span ref={stretchWhiteRef} className="proker-stretch-white" />
         </div>
       </div>
 
       {/* 2. Proker Timeline Section (DST, OOTS, DU, RP) */}
       <div data-component="timeline" className="proker-timeline-section">
-        {/* Floating Sticky Indicator */}
-        <div className="proker-sticky-display">
-          <div className="proker-sticky-ghost-code">{activeCode}</div>
-
-          <div className="proker-quick-nav">
+        {/* Sticky Left Sidebar (Menempel di kiri-tengah layar) */}
+        <aside
+          className={`proker-sticky-sidebar ${timelineActive ? "visible" : ""}`}
+        >
+          <div className="proker-year-list">
             {prokerData.map((item) => (
               <button
                 type="button"
                 key={item.id}
                 onClick={() => scrollToProker(`proker-${item.id}`)}
-                className={`proker-nav-btn ${
+                className={`proker-year-btn ${
                   activeCode === item.code ? "active" : ""
                 }`}
-                aria-label={`Jump to ${item.name}`}
+                aria-label={`Lihat program ${item.name}`}
               >
-                <span>{item.code}</span>
+                <span className="proker-year-bullet">•</span>
+                <span className="proker-year-text">{item.code}</span>
               </button>
             ))}
           </div>
+        </aside>
+
+        {/* Central Pinned Acronym: Locked in screen center, turns white over photo, black over white bg */}
+        <div
+          className={`proker-central-code ${timelineActive ? "visible" : ""}`}
+          aria-hidden="true"
+        >
+          <span key={activeCode} className="proker-code-text">
+            {activeCode}
+          </span>
         </div>
 
-        {/* List of Proker Cards */}
-        <div className="proker-timeline-list">
-          {prokerData.map((item, index) => {
-            const isEven = index % 2 === 1;
-            return (
+        {/* Timeline Body: Centered 3:4 Cards + Sticky Right Info */}
+        <div className="proker-timeline-body">
+          <div className="proker-timeline-list">
+            {prokerData.map((item) => (
               <article
                 key={item.id}
                 id={`proker-${item.id}`}
                 data-code={item.code}
-                className={`proker-card ${isEven ? "proker-card-reverse" : ""}`}
+                className="kategora-card"
               >
-                {/* Content Column */}
-                <div className="proker-card-content">
-                  <div className="proker-card-meta">
-                    <span className="proker-card-num">
-                      PROKER #{item.number}
-                    </span>
-                    <span className="proker-card-cat">{item.category}</span>
-                  </div>
+                {/* Left empty spacer to guarantee center alignment of photo */}
+                <div className="kategora-card-spacer" aria-hidden="true" />
 
-                  <h3 className="proker-card-name">{item.name}</h3>
-                  <p className="proker-card-tagline">{item.tagline}</p>
-                  <p className="proker-card-desc">{item.description}</p>
-
-                  {/* Stats Grid */}
-                  <div className="proker-stats-grid">
-                    {item.stats.map((st) => (
-                      <div key={st.label} className="proker-stat-item">
-                        <span className="proker-stat-value">{st.value}</span>
-                        <span className="proker-stat-label">{st.label}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Highlights Checklist */}
-                  <div className="proker-highlights-list">
-                    {item.highlights.map((hl) => (
-                      <span key={hl} className="proker-highlight-pill">
-                        <span className="proker-highlight-dot" />
-                        {hl}
-                      </span>
-                    ))}
+                {/* Center Column: 3:4 Portrait Photo Container */}
+                <div className="kategora-card-visual">
+                  <div className="kategora-img-mask">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 420px, 460px"
+                      className="kategora-card-img"
+                    />
                   </div>
                 </div>
 
-                {/* Media Column */}
-                <div className="proker-card-media">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={800}
-                    height={600}
-                    className="proker-card-img"
-                  />
-                  <span className="proker-media-badge">{item.schedule}</span>
-                  <div className="proker-media-bottom">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      role="img"
-                      aria-label="Location pin"
-                    >
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                    <span>{item.location}</span>
+                {/* Right Column: Sticky Editorial Info */}
+                <div className="kategora-card-info-wrap">
+                  <div className="kategora-card-info">
+                    <span className="kategora-card-meta">
+                      {item.editorialMeta}
+                    </span>
+                    <h3 className="kategora-card-title">
+                      {item.titlePrefix} <em>{item.titleAccent}</em>
+                    </h3>
+                    <p className="kategora-card-stat">{item.statSummary}</p>
+                    <p className="kategora-card-desc">{item.editorialDesc}</p>
                   </div>
                 </div>
               </article>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
     </section>
