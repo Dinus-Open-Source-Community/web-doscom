@@ -2,6 +2,8 @@
 
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 import "../styles/landing.css";
 import { MobileDrawer, SiteFooter, StickyNav } from "../components/layout";
@@ -11,14 +13,15 @@ import {
   HeroSection,
   PengurusSection,
   PortfolioSection,
+  ProgramKerjaSection,
   ProjectSection,
   ServicesSection,
   ShowcaseSection,
-  VideoReelSection,
   WhyUsSection,
 } from "../components/sections";
 import type { LightboxItem } from "../types/lightbox";
 
+<<<<<<< HEAD
 const STICKY_NAV_SCROLL_THRESHOLD = 350;
 
 function getAnchorOffset(target: HTMLElement) {
@@ -50,6 +53,10 @@ function scrollToAnchor(lenis: Lenis, target: HTMLElement) {
   }
 }
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 export default function Home() {
   const [stickyVisible, setStickyVisible] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -71,8 +78,10 @@ export default function Home() {
     });
     lenisRef.current = lenis;
 
-    const onScroll = ({ scroll }: { scroll: number }) =>
+    const onScroll = ({ scroll }: { scroll: number }) => {
       setStickyVisible(scroll > 350);
+      ScrollTrigger.update();
+    };
     lenis.on("scroll", onScroll);
     onScroll({ scroll: window.scrollY });
 
@@ -95,9 +104,16 @@ export default function Home() {
     };
     document.addEventListener("click", onAnchorClick);
 
+    const onLenisStop = () => lenis.stop();
+    const onLenisStart = () => lenis.start();
+    window.addEventListener("lenis:stop", onLenisStop);
+    window.addEventListener("lenis:start", onLenisStart);
+
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener("click", onAnchorClick);
+      window.removeEventListener("lenis:stop", onLenisStop);
+      window.removeEventListener("lenis:start", onLenisStart);
       lenis.off("scroll", onScroll);
       lenis.destroy();
       lenisRef.current = null;
@@ -168,10 +184,10 @@ export default function Home() {
       />
       <ServicesSection />
       <ProjectSection onModalOpenChange={setProjectModalOpen} />
+      <ProgramKerjaSection />
       <ShowcaseSection onOpenLightbox={setLightbox} />
       <WhyUsSection />
       <PengurusSection />
-      <VideoReelSection onOpenLightbox={setLightbox} />
       <SiteFooter />
       <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
     </>

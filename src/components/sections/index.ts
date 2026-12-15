@@ -3,6 +3,7 @@ export { HeroSection } from "./HeroSection";
 export { PengurusSection } from "./PengurusSection";
 export { PortfolioSection } from "./PortfolioSection";
 export { ProjectSection } from "./ProjectSection";
+export { ProgramKerjaSection } from "./ProgramKerjaSection";
 export { ServicesSection } from "./ServicesSection";
 export { ShowcaseSection } from "./ShowcaseSection";
 export { VideoReelSection } from "./VideoReelSection";
