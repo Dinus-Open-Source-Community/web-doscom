@@ -42,3 +42,6 @@ next-env.d.ts
 
 # graphify outputs
 /graphify-out/
+
+# local SQLite database
+/data/
