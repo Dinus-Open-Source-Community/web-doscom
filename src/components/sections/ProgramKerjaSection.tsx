@@ -295,7 +295,10 @@ export function ProgramKerjaSection() {
                     src={item.image}
                     alt={item.name}
                     fill
-                    sizes="100vw"
+                    // The cards are full-bleed, so this means 100vw. A literal
+                    // sizes="100vw" makes Next's dev check measure the scale(0)
+                    // transform rect and warn falsely.
+                    sizes="(max-width: 3840px) 100vw, 3840px"
                     priority={index === 0}
                     className="proker-zoom-img"
                   />

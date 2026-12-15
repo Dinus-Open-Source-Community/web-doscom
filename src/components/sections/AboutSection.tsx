@@ -21,6 +21,7 @@ export function AboutSection() {
                 alt="Anggota DOSCOM berfoto bersama dalam kegiatan komunitas open source"
                 fill
                 sizes="(max-width: 1023px) 90vw, 40vw"
+                loading="eager"
                 className="about-image"
               />
             </div>
