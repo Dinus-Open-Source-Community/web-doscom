@@ -3,145 +3,13 @@
    Pure Vanilla CSS Stylesheet (No frameworks or dependencies)
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. Design Tokens & CSS Variables
-   -------------------------------------------------------------------------- */
-:root {
-  --color-background: #ffffff;
-  --color-foreground: #111111;
-  --color-muted: #f4f4f4;
-  --color-muted-foreground: #666666;
-  --color-border: #e5e5e5;
-  --color-accent: #ff7a59;
-  --color-primary: #0a84dc;
-  --color-primary-hover: #086cb5;
-
-  /* Neutral scale */
-  --color-neutral-950: #0a0a0a;
-  --color-neutral-900: #171717;
-  --color-neutral-800: #262626;
-  --color-neutral-600: #525252;
-  --color-neutral-500: #737373;
-  --color-neutral-400: #a3a3a3;
-  --color-neutral-300: #d4d4d4;
-  --color-neutral-200: #e5e5e5;
-  --color-neutral-100: #f5f5f5;
-  --color-neutral-50: #fafafa;
-
-  /* Typography */
-  --font-sans:
-    var(--font-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, sans-serif;
-
-  /* Layout */
-  --container-max-width: 1536px;
-
-  /* Transitions */
-  --transition-fast: 0.2s ease;
-  --transition-base: 0.3s ease;
-  --transition-slow: 0.5s ease;
-  --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
+/* Design tokens and the element reset live in styles/globals.css. */
 
 /* --------------------------------------------------------------------------
-   2. Reset & Base Elements
+   1. Landing Page Base
    -------------------------------------------------------------------------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  font-family: var(--font-sans);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  text-size-adjust: 100%;
-  -webkit-text-size-adjust: 100%;
-}
-
 html:not(.lenis) {
   scroll-behavior: smooth;
-}
-
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  line-height: 1.5;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-::selection {
-  background-color: var(--color-neutral-900);
-  color: #ffffff;
-}
-
-img,
-video {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Custom Scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-primary) #f1f1f1;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary-hover);
-}
-
-/* --------------------------------------------------------------------------
-   3. Common Container & Layout Helpers
-   -------------------------------------------------------------------------- */
-.container {
-  width: 100%;
-  max-width: var(--container-max-width);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .container {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
 }
 
 .section-label {
@@ -180,30 +48,8 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   4. Buttons & Badges
+   2. Landing Buttons & Badges (.btn and .btn-primary live in globals.css)
    -------------------------------------------------------------------------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 400;
-  transition: all var(--transition-base);
-  text-decoration: none;
-}
-
-.btn-primary {
-  background-color: var(--color-primary);
-  color: #ffffff;
-  padding: 0.625rem 1.5rem;
-}
-
-.btn-primary:hover {
-  background-color: var(--color-primary-hover);
-}
-
 .btn-outline-white {
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: #ffffff;
@@ -358,6 +204,27 @@ a {
     padding: 0.5rem 1.25rem;
     font-size: 0.75rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.sticky-nav-login {
+  display: none;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-neutral-600);
+  transition: color var(--transition-fast);
+}
+
+.sticky-nav-login:hover {
+  color: var(--color-foreground);
+}
+
+@media (min-width: 640px) {
+  .sticky-nav-login {
+    display: inline-flex;
   }
 }
 
