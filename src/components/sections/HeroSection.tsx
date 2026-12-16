@@ -1,53 +1,25 @@
 "use client";
 
-import { navigationItems } from "../../data/navigation";
+import Image from "next/image";
+import heroImg from "../../../public/hero.jpg";
 import { Icon } from "../ui";
 
-type HeroSectionProps = {
-  onOpenMenu: () => void;
-};
-
-export function HeroSection({ onOpenMenu }: HeroSectionProps) {
+export function HeroSection() {
   return (
     <section id="home" className="hero-section">
       <div className="hero-bg">
-        <img src="/hero.jpg" alt="DOSCOM Community" />
+        <Image
+          src={heroImg}
+          alt="DOSCOM Community"
+          fill
+          priority
+          sizes="100vw"
+          placeholder="blur"
+        />
       </div>
 
       <div className="hero-overlay-dark" />
       <div className="hero-overlay-gradient" />
-
-      <header className="hero-header">
-        <a href="#home" className="hero-brand">
-          <img src="/logo-doscom.svg" alt="DOSCOM Logo" />
-          <span>DOSCOM</span>
-        </a>
-
-        <nav className="hero-nav">
-          {navigationItems.map((item) => (
-            <a key={item.href} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="hero-actions">
-          <a
-            href="mailto:doscom.go@gmail.com?subject=Gabung%20DOSCOM"
-            className="hero-btn-start"
-          >
-            Gabung Sekarang
-          </a>
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            className="hero-menu-btn"
-            aria-label="Open menu"
-          >
-            <Icon name="menu" size={32} />
-          </button>
-        </div>
-      </header>
 
       <div className="hero-content">
         <div className="hero-title-col">

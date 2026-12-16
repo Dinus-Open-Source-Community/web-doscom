@@ -1,9 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { LightboxItem } from "../../types/lightbox";
-import { AllDivisionsModal } from "../modals";
 import { Icon } from "../ui";
+
+const AllDivisionsModal = dynamic(
+  () =>
+    import("../modals/AllDivisionsModal").then((mod) => mod.AllDivisionsModal),
+  { ssr: false },
+);
 
 type PortfolioSectionProps = {
   onScrollTo?: (id: string) => void;
@@ -65,6 +72,7 @@ const DIVISI_ITEMS: DivisiCardData[] = [
 export function PortfolioSection({ onOpenLightbox }: PortfolioSectionProps) {
   const [headerVisible, setHeaderVisible] = useState(false);
   const [allDivisionsOpen, setAllDivisionsOpen] = useState(false);
+  const [hasOpenedDivisions, setHasOpenedDivisions] = useState(false);
   const [modalOrigin, setModalOrigin] = useState<{
     x: number;
     y: number;
@@ -173,6 +181,7 @@ export function PortfolioSection({ onOpenLightbox }: PortfolioSectionProps) {
                   x: Math.round(rect.left + rect.width / 2),
                   y: Math.round(rect.top + rect.height / 2),
                 });
+                setHasOpenedDivisions(true);
                 setAllDivisionsOpen(true);
               }}
             >
@@ -213,11 +222,12 @@ export function PortfolioSection({ onOpenLightbox }: PortfolioSectionProps) {
                   {/* Image container with 4/5 aspect ratio and shutter reveal */}
                   <div className="divisi-img-frame">
                     <div className="divisi-shutter-inner">
-                      <img
+                      <Image
                         src={item.image}
                         alt={item.title}
+                        fill
+                        sizes="(max-width: 639px) 84vw, (max-width: 1023px) 45vw, 25vw"
                         className="divisi-img"
-                        loading="lazy"
                       />
                     </div>
                   </div>
@@ -250,11 +260,13 @@ export function PortfolioSection({ onOpenLightbox }: PortfolioSectionProps) {
         </div>
       </div>
 
-      <AllDivisionsModal
-        isOpen={allDivisionsOpen}
-        origin={modalOrigin}
-        onClose={() => setAllDivisionsOpen(false)}
-      />
+      {hasOpenedDivisions ? (
+        <AllDivisionsModal
+          isOpen={allDivisionsOpen}
+          origin={modalOrigin}
+          onClose={() => setAllDivisionsOpen(false)}
+        />
+      ) : null}
     </section>
   );
 }

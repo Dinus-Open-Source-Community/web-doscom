@@ -1,5 +1,11 @@
 "use client";
 
+import Image from "next/image";
+import avatar4Img from "../../../public/images/avatar-4.jpg";
+import avatar5Img from "../../../public/images/avatar-5.jpg";
+import whyPortraitImg from "../../../public/images/why-portrait.jpg";
+import whyThumb1Img from "../../../public/images/why-thumb-1.jpg";
+import whyThumb2Img from "../../../public/images/why-thumb-2.jpg";
 import { Counter } from "../ui";
 
 export function WhyUsSection() {
@@ -21,14 +27,19 @@ export function WhyUsSection() {
       <div className="why-us-content-grid">
         <div className="why-us-portrait-col">
           <div className="why-us-portrait-card">
-            <img src="/images/why-portrait.jpg" alt="artistic profile" />
+            <Image
+              src={whyPortraitImg}
+              alt="artistic profile"
+              sizes="(max-width: 767px) 100vw, 50vw"
+              placeholder="blur"
+            />
           </div>
         </div>
         <div className="why-us-cards-col">
           <article className="why-card">
             <div className="why-card-top">
               <div className="why-card-thumbnail bg-dark">
-                <img src="/images/why-thumb-1.jpg" alt="skincare bottles" />
+                <Image src={whyThumb1Img} alt="skincare bottles" sizes="56px" />
               </div>
             </div>
             <div>
@@ -43,7 +54,7 @@ export function WhyUsSection() {
           <article className="why-card">
             <div className="why-card-top">
               <div className="why-card-thumbnail bg-light">
-                <img src="/images/why-thumb-2.jpg" alt="red paint splash" />
+                <Image src={whyThumb2Img} alt="red paint splash" sizes="56px" />
               </div>
             </div>
             <div>
@@ -64,8 +75,8 @@ export function WhyUsSection() {
 
           <div className="why-mini-card why-mini-avatars">
             <div className="avatar-stack">
-              <img src="/images/avatar-4.jpg" alt="avatar" />
-              <img src="/images/avatar-5.jpg" alt="avatar" />
+              <Image src={avatar4Img} alt="avatar" sizes="40px" />
+              <Image src={avatar5Img} alt="avatar" sizes="40px" />
             </div>
             <div className="why-mini-avatars-caption">
               Sustainable creativity, timeless appeal.

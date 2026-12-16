@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 export interface DivisionItem {
@@ -244,11 +245,12 @@ export function AllDivisionsModal({
           {DIVISIONS_TOP_4.map((item) => (
             <div key={item.id} className="all-divisi-card">
               <div className="all-divisi-card-img-wrap">
-                <img
+                <Image
                   src={item.image}
                   alt={item.title}
+                  fill
+                  sizes="(max-width: 639px) 90vw, 30vw"
                   className="all-divisi-card-img"
-                  loading="lazy"
                 />
               </div>
               <div className="all-divisi-card-info">
@@ -291,11 +293,12 @@ export function AllDivisionsModal({
           {DIVISIONS_BOTTOM_4.map((item) => (
             <div key={item.id} className="all-divisi-card">
               <div className="all-divisi-card-img-wrap">
-                <img
+                <Image
                   src={item.image}
                   alt={item.title}
+                  fill
+                  sizes="(max-width: 639px) 90vw, 30vw"
                   className="all-divisi-card-img"
-                  loading="lazy"
                 />
               </div>
               <div className="all-divisi-card-info">

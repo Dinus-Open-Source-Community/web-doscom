@@ -141,6 +141,6 @@ export const prokerData: ProkerItem[] = [
       "Pameran Karya & Komunitas Teknologi",
       "Networking Terbesar Mahasiswa & Developer",
     ],
-    image: "/images/showcase-workspace.jpg",
+    image: "/images/showcase-workspace.webp",
   },
 ];

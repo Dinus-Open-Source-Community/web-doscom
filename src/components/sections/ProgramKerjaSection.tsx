@@ -3,7 +3,13 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { prokerData } from "../../data/proker";
 import "../../styles/proker.css";
 
@@ -11,8 +17,20 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export function ProgramKerjaSection() {
+type ProgramKerjaSectionProps = {
+  onHideNavChange?: (hidden: boolean) => void;
+};
+
+export function ProgramKerjaSection({
+  onHideNavChange,
+}: ProgramKerjaSectionProps) {
+  const onHideNavChangeRef = useRef(onHideNavChange);
+  useEffect(() => {
+    onHideNavChangeRef.current = onHideNavChange;
+  }, [onHideNavChange]);
+
   const introContainerRef = useRef<HTMLDivElement>(null);
+  const timelineSectionRef = useRef<HTMLDivElement>(null);
   const stickyWrapperRef = useRef<HTMLDivElement>(null);
   const stretchBlueRef = useRef<HTMLSpanElement>(null);
   const stretchWhiteRef = useRef<HTMLSpanElement>(null);
@@ -25,8 +43,163 @@ export function ProgramKerjaSection() {
   const line2Ref = useRef<HTMLDivElement>(null);
   const line3Ref = useRef<HTMLDivElement>(null);
 
+  const centralCodeRef = useRef<HTMLDivElement>(null);
+  const blackLayerRef = useRef<HTMLDivElement>(null);
+  const bgLayerRef = useRef<HTMLDivElement>(null);
+  const imgMasksRef = useRef<NodeListOf<HTMLElement> | null>(null);
+  const activeCodeRef = useRef<string>("DST");
+  const displayedCodeRef = useRef<string>("DST");
+  const timelineActiveRef = useRef<boolean>(false);
+  const codeVisibleRef = useRef<boolean>(false);
+  const codeTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const pendingEnterDirRef = useRef<number | null>(null);
+
   const [activeCode, setActiveCode] = useState<string>("DST");
+  const [displayedCode, setDisplayedCode] = useState<string>("DST");
   const [timelineActive, setTimelineActive] = useState<boolean>(false);
+  const [codeVisible, setCodeVisible] = useState<boolean>(false);
+
+  const getCodeChars = useCallback(() => {
+    const container = centralCodeRef.current;
+    if (!container) return null;
+    const blackChars = container.querySelectorAll<HTMLElement>(
+      ".proker-code-layer--black .proker-code-char",
+    );
+    const bgChars = container.querySelectorAll<HTMLElement>(
+      ".proker-code-layer--bg .proker-code-char",
+    );
+    if (blackChars.length === 0 || bgChars.length === 0) return null;
+    return { blackChars, bgChars };
+  }, []);
+
+  const syncBgClip = useCallback(() => {
+    const blackLayerEl = blackLayerRef.current;
+    const bgLayerEl = bgLayerRef.current;
+    const imgMasks = imgMasksRef.current;
+    if (!blackLayerEl || !bgLayerEl || !imgMasks?.length) return;
+
+    const codeRect = bgLayerEl.getBoundingClientRect();
+    if (codeRect.width === 0 || codeRect.height === 0) return;
+
+    let bestRect: DOMRect | null = null;
+    let bestArea = 0;
+
+    imgMasks.forEach((mask) => {
+      const r = mask.getBoundingClientRect();
+      const ox =
+        Math.min(r.right, codeRect.right) - Math.max(r.left, codeRect.left);
+      const oy =
+        Math.min(r.bottom, codeRect.bottom) - Math.max(r.top, codeRect.top);
+      if (ox > 0 && oy > 0) {
+        const area = ox * oy;
+        if (area > bestArea) {
+          bestArea = area;
+          bestRect = r;
+        }
+      }
+    });
+
+    if (!bestRect) {
+      blackLayerEl.style.clipPath = "none";
+      bgLayerEl.style.clipPath = "inset(100% 0 0 0)";
+      return;
+    }
+
+    const rect: DOMRect = bestRect;
+    const l = Math.max(0, rect.left - codeRect.left);
+    const t = Math.max(0, rect.top - codeRect.top);
+    const r = Math.min(codeRect.width, rect.right - codeRect.left);
+    const b = Math.min(codeRect.height, rect.bottom - codeRect.top);
+
+    bgLayerEl.style.clipPath = `polygon(${l}px ${t}px, ${r}px ${t}px, ${r}px ${b}px, ${l}px ${b}px)`;
+    blackLayerEl.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${l}px ${t}px, ${l}px ${b}px, ${r}px ${b}px, ${r}px ${t}px, ${l}px ${t}px)`;
+  }, []);
+
+  const animateEnter = useCallback(
+    (dir: number) => {
+      const pair = getCodeChars();
+      if (!pair) return;
+
+      codeTimelineRef.current?.kill();
+      gsap.killTweensOf([pair.blackChars, pair.bgChars]);
+
+      const fromVars = { yPercent: dir > 0 ? 135 : -135, opacity: 0 };
+      const toVars = {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.22,
+        stagger: 0.055,
+        ease: "power3.out",
+        clearProps: "transform",
+      };
+
+      const tl = gsap.timeline();
+      tl.fromTo(pair.blackChars, fromVars, toVars, 0).fromTo(
+        pair.bgChars,
+        fromVars,
+        toVars,
+        0,
+      );
+      codeTimelineRef.current = tl;
+    },
+    [getCodeChars],
+  );
+
+  const animateExit = useCallback(
+    (dir: number, onComplete: () => void) => {
+      const pair = getCodeChars();
+      codeTimelineRef.current?.kill();
+
+      if (!pair) {
+        onComplete();
+        return;
+      }
+
+      gsap.killTweensOf([pair.blackChars, pair.bgChars]);
+      const outVars = {
+        yPercent: dir > 0 ? -135 : 135,
+        opacity: 0,
+        duration: 0.16,
+        stagger: 0.045,
+        ease: "power2.in",
+      };
+
+      const tl = gsap.timeline({ onComplete });
+      tl.to(pair.blackChars, outVars, 0).to(pair.bgChars, outVars, 0);
+      codeTimelineRef.current = tl;
+    },
+    [getCodeChars],
+  );
+
+  const switchCode = useCallback(
+    (nextCode: string, dir: number) => {
+      if (activeCodeRef.current === nextCode) return;
+      activeCodeRef.current = nextCode;
+      setActiveCode(nextCode);
+
+      animateExit(dir, () => {
+        const target = activeCodeRef.current;
+        if (displayedCodeRef.current === target) {
+          pendingEnterDirRef.current = null;
+          animateEnter(dir);
+        } else {
+          pendingEnterDirRef.current = dir;
+          displayedCodeRef.current = target;
+          setDisplayedCode(target);
+        }
+      });
+    },
+    [animateEnter, animateExit],
+  );
+
+  useLayoutEffect(() => {
+    displayedCodeRef.current = displayedCode;
+    syncBgClip();
+    const dir = pendingEnterDirRef.current;
+    if (dir === null) return;
+    pendingEnterDirRef.current = null;
+    animateEnter(dir);
+  }, [displayedCode, animateEnter, syncBgClip]);
 
   // GSAP Scrubbing Intro Animation
   useEffect(() => {
@@ -40,60 +213,59 @@ export function ProgramKerjaSection() {
           trigger: container,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.4,
+          scrub: 1.2,
         },
       });
 
-      // (a) First moment text parallax: lines shifting across screen
+      // (a) First moment text parallax: heavy weighted horizontal drift across intro
       tl.fromTo(
         line1Ref.current,
-        { x: "3vw" },
-        { x: "-6vw", ease: "none", duration: 0.2 },
+        { x: "4vw" },
+        { x: "-12vw", ease: "power1.inOut", duration: 0.44 },
         0,
       )
         .fromTo(
           line2Ref.current,
-          { x: "-3vw" },
-          { x: "6vw", ease: "none", duration: 0.2 },
+          { x: "-4vw" },
+          { x: "12vw", ease: "power2.inOut", duration: 0.44 },
           0,
         )
         .fromTo(
           line3Ref.current,
-          { x: "3vw" },
-          { x: "-5vw", ease: "none", duration: 0.2 },
+          { x: "5vw" },
+          { x: "-10vw", ease: "power1.inOut", duration: 0.44 },
           0,
         );
 
-      // (b) Stretch vertical SOLID BLUE line (starts at 0.06 progress)
+      // (b) Stretch vertical SOLID BLUE line (deliberate vertical pierce)
       tl.to(
         stretchBlueRef.current,
         {
           height: "100%",
-          duration: 0.08,
+          duration: 0.17,
           ease: "power2.inOut",
         },
-        0.06,
+        0.07,
       );
 
-      // (c) Stretch horizontal width (starts at 0.12 progress)
-      // Expands width from 3px -> 100vw, filling screen with solid blue
+      // (c) Stretch horizontal width (heavy resistive expansion from 3px -> 100vw)
       tl.to(
         stretchBlueRef.current,
         {
           width: "100%",
-          duration: 0.08,
-          ease: "power2.inOut",
+          duration: 0.23,
+          ease: "power3.inOut",
         },
-        0.12,
+        0.21,
       );
 
       // Hide white first-moment once blue fills the screen
-      tl.set(firstMomentRef.current, { autoAlpha: 0 }, 0.2);
+      tl.set(firstMomentRef.current, { autoAlpha: 0 }, 0.44);
 
-      // (d) 4 Zooming Transition Photos: Full 1 layar, muncul saat foto sebelumnya 10% mendekati pinggir
-      const photoDuration = 0.11;
-      const stepOffset = 0.1;
-      const baseStart = 0.2;
+      // (d) 4 Zooming Transition Photos: saling menyambung (overlapping cascade dari tengah)
+      const photoDuration = 0.22;
+      const stepOffset = 0.075;
+      const baseStart = 0.36;
       const zoomOffsets = [
         baseStart,
         baseStart + stepOffset,
@@ -119,9 +291,9 @@ export function ProgramKerjaSection() {
         }
       });
 
-      // (e) Solid White Curtain Reveal & Header Animation (Image 4)
-      const wipeStart = 0.63;
-      const wipeDuration = 0.25;
+      // (e) Solid White Curtain Reveal & Header Animation (mulai membuka sebelum foto terakhir selesai)
+      const wipeStart = 0.72;
+      const wipeDuration = 0.22;
 
       // Garis putih solid 3px di tengah jahitan muncul
       tl.fromTo(
@@ -181,14 +353,14 @@ export function ProgramKerjaSection() {
         wipeStart + 0.04,
       );
 
-      // Cleanup elemen transisi background di akhir scrub (0.94)
+      // Cleanup elemen transisi background di akhir scrub (0.97)
       tl.to(
         [stretchBlueRef.current, ...zoomCardsRef.current.filter(Boolean)],
         {
           autoAlpha: 0,
           duration: 0.02,
         },
-        0.94,
+        0.97,
       );
     }, introContainerRef);
 
@@ -197,39 +369,149 @@ export function ProgramKerjaSection() {
 
   // ScrollTrigger for Active Proker in Timeline
   useEffect(() => {
-    const cards = document.querySelectorAll<HTMLElement>(
-      ".proker-timeline-list .kategora-card",
+    const imgMasks = timelineSectionRef.current?.querySelectorAll<HTMLElement>(
+      ".proker-timeline-list .kategora-img-mask",
     );
+    imgMasksRef.current = imgMasks ?? null;
+
+    const getCodeHalfHeight = () => {
+      const codeEl = centralCodeRef.current;
+      return codeEl ? codeEl.getBoundingClientRect().height * 0.36 : 75;
+    };
+
+    const getTouchTopTrigger = () => {
+      const triggerY = Math.round(window.innerHeight / 2 + getCodeHalfHeight());
+      return `top ${triggerY}px`;
+    };
+
+    const getTouchBottomTrigger = () => {
+      const triggerY = Math.round(window.innerHeight / 2 - getCodeHalfHeight());
+      return `bottom ${triggerY}px`;
+    };
+
+    const getTimelineEndTrigger = () => {
+      const triggerY = Math.round(window.innerHeight / 2 + getCodeHalfHeight());
+      return `bottom ${triggerY}px`;
+    };
 
     const ctx = gsap.context(() => {
+      const introEl = introContainerRef.current;
+      const timelineEl = timelineSectionRef.current;
+      if (introEl && timelineEl) {
+        // Hide navbar when entering "Karya & Dedikasi" intro,
+        // then reveal it again together with "DST" in .proker-timeline-section
+        const navHideTrigger = ScrollTrigger.create({
+          trigger: introEl,
+          start: "top 35%",
+          endTrigger: timelineEl,
+          end: "top 60%",
+          onEnter: () => onHideNavChangeRef.current?.(true),
+          onLeave: () => onHideNavChangeRef.current?.(false),
+          onEnterBack: () => onHideNavChangeRef.current?.(true),
+          onLeaveBack: () => onHideNavChangeRef.current?.(false),
+        });
+        onHideNavChangeRef.current?.(navHideTrigger.isActive);
+      }
+
       // Toggle visibility of sidebar and central code only when user is inside timeline section
       ScrollTrigger.create({
-        trigger: ".proker-timeline-section",
+        trigger: timelineEl ?? ".proker-timeline-section",
         start: "top 60%",
-        end: "bottom 30%",
-        onEnter: () => setTimelineActive(true),
-        onLeave: () => setTimelineActive(false),
-        onEnterBack: () => setTimelineActive(true),
-        onLeaveBack: () => setTimelineActive(false),
+        end: getTimelineEndTrigger,
+        onUpdate: () => {
+          if (codeVisibleRef.current) syncBgClip();
+        },
+        onRefresh: () => {
+          if (codeVisibleRef.current) syncBgClip();
+        },
+        onEnter: () => {
+          timelineActiveRef.current = true;
+          codeVisibleRef.current = true;
+          setTimelineActive(true);
+          setCodeVisible(true);
+          activeCodeRef.current = "DST";
+          setActiveCode("DST");
+          if (displayedCodeRef.current !== "DST") {
+            pendingEnterDirRef.current = 1;
+            displayedCodeRef.current = "DST";
+            setDisplayedCode("DST");
+          } else {
+            syncBgClip();
+            animateEnter(1);
+          }
+        },
+        onLeave: () => {
+          timelineActiveRef.current = false;
+          setTimelineActive(false);
+          animateExit(1, () => {
+            if (!timelineActiveRef.current) {
+              codeVisibleRef.current = false;
+              setCodeVisible(false);
+            }
+          });
+        },
+        onEnterBack: () => {
+          const lastCode = prokerData[prokerData.length - 1]?.code ?? "RP";
+          timelineActiveRef.current = true;
+          codeVisibleRef.current = true;
+          setTimelineActive(true);
+          setCodeVisible(true);
+          activeCodeRef.current = lastCode;
+          setActiveCode(lastCode);
+          if (displayedCodeRef.current !== lastCode) {
+            pendingEnterDirRef.current = -1;
+            displayedCodeRef.current = lastCode;
+            setDisplayedCode(lastCode);
+          } else {
+            syncBgClip();
+            animateEnter(-1);
+          }
+        },
+        onLeaveBack: () => {
+          timelineActiveRef.current = false;
+          setTimelineActive(false);
+          animateExit(-1, () => {
+            if (timelineActiveRef.current) return;
+            codeVisibleRef.current = false;
+            setCodeVisible(false);
+            pendingEnterDirRef.current = null;
+            activeCodeRef.current = "DST";
+            displayedCodeRef.current = "DST";
+            setActiveCode("DST");
+            setDisplayedCode("DST");
+            const pair = getCodeChars();
+            if (pair) {
+              gsap.set([pair.blackChars, pair.bgChars], {
+                clearProps: "transform,opacity",
+              });
+            }
+          });
+        },
       });
 
-      // Update activeCode dynamically as each card approaches the center of viewport
-      cards.forEach((card) => {
-        const code = card.dataset.code;
+      // Down: switch when central text bottom edge touches top of photo
+      // Up: switch back when previous photo bottom (and its sticky description) touches top of central text
+      imgMasks?.forEach((imgMask) => {
+        const code = imgMask.closest<HTMLElement>("[data-code]")?.dataset.code;
         if (!code) return;
 
         ScrollTrigger.create({
-          trigger: card,
-          start: "top center+=15%",
-          end: "bottom center-=15%",
-          onEnter: () => setActiveCode(code),
-          onEnterBack: () => setActiveCode(code),
+          trigger: imgMask,
+          start: getTouchTopTrigger,
+          end: getTouchBottomTrigger,
+          onEnter: () => switchCode(code, 1),
+          onEnterBack: () => switchCode(code, -1),
         });
       });
     });
 
-    return () => ctx.revert();
-  }, []);
+    return () => {
+      imgMasksRef.current = null;
+      codeTimelineRef.current?.kill();
+      ctx.revert();
+      onHideNavChangeRef.current?.(false);
+    };
+  }, [animateEnter, animateExit, getCodeChars, switchCode, syncBgClip]);
 
   const scrollToProker = (id: string) => {
     const el = document.getElementById(id);
@@ -296,7 +578,6 @@ export function ProgramKerjaSection() {
                     alt={item.name}
                     fill
                     sizes="100vw"
-                    priority={index === 0}
                     className="proker-zoom-img"
                   />
                 </div>
@@ -323,7 +604,11 @@ export function ProgramKerjaSection() {
       </div>
 
       {/* 2. Proker Timeline Section (DST, OOTS, DU, RP) */}
-      <div data-component="timeline" className="proker-timeline-section">
+      <div
+        ref={timelineSectionRef}
+        data-component="timeline"
+        className="proker-timeline-section"
+      >
         {/* Sticky Left Sidebar (Menempel di kiri-tengah layar) */}
         <aside
           className={`proker-sticky-sidebar ${timelineActive ? "visible" : ""}`}
@@ -346,14 +631,42 @@ export function ProgramKerjaSection() {
           </div>
         </aside>
 
-        {/* Central Pinned Acronym: Locked in screen center, turns white over photo, black over white bg */}
+        {/* Central Pinned Acronym: Solid black over bg, solid bg color clipped over photo */}
         <div
-          className={`proker-central-code ${timelineActive ? "visible" : ""}`}
+          ref={centralCodeRef}
+          className={`proker-central-code ${codeVisible ? "visible" : ""}`}
           aria-hidden="true"
         >
-          <span key={activeCode} className="proker-code-text">
-            {activeCode}
-          </span>
+          <div
+            ref={blackLayerRef}
+            className="proker-code-layer proker-code-layer--black"
+          >
+            <span className="proker-code-text">
+              {displayedCode.split("").map((char, index) => (
+                <span
+                  key={`black-${displayedCode}-${index}-${char}`}
+                  className="proker-code-char-mask"
+                >
+                  <span className="proker-code-char">{char}</span>
+                </span>
+              ))}
+            </span>
+          </div>
+          <div
+            ref={bgLayerRef}
+            className="proker-code-layer proker-code-layer--bg"
+          >
+            <span className="proker-code-text">
+              {displayedCode.split("").map((char, index) => (
+                <span
+                  key={`bg-${displayedCode}-${index}-${char}`}
+                  className="proker-code-char-mask"
+                >
+                  <span className="proker-code-char">{char}</span>
+                </span>
+              ))}
+            </span>
+          </div>
         </div>
 
         {/* Timeline Body: Centered 3:4 Cards + Sticky Right Info */}

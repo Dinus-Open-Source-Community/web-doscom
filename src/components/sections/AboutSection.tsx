@@ -1,5 +1,10 @@
 "use client";
 
+import Image from "next/image";
+import aboutImg from "../../../public/images/about.jpg";
+import avatar1Img from "../../../public/images/avatar-1.jpg";
+import avatar2Img from "../../../public/images/avatar-2.jpg";
+import avatar3Img from "../../../public/images/avatar-3.jpg";
 import { Counter, Icon, ProgressBar } from "../ui";
 
 export function AboutSection() {
@@ -11,7 +16,12 @@ export function AboutSection() {
       <div className="about-img-col">
         <div className="section-label about-label-mobile">Tentang Kami</div>
         <div className="about-img-card">
-          <img src="/images/about.jpg" alt="cinematic lighting" />
+          <Image
+            src={aboutImg}
+            alt="cinematic lighting"
+            sizes="(max-width: 767px) 100vw, 50vw"
+            placeholder="blur"
+          />
         </div>
       </div>
       <div className="about-content-col">
@@ -30,9 +40,9 @@ export function AboutSection() {
             </p>
             <div className="avatar-group">
               <div className="avatar-stack">
-                <img src="/images/avatar-1.jpg" alt="avatar" />
-                <img src="/images/avatar-2.jpg" alt="avatar" />
-                <img src="/images/avatar-3.jpg" alt="avatar" />
+                <Image src={avatar1Img} alt="avatar" sizes="32px" />
+                <Image src={avatar2Img} alt="avatar" sizes="32px" />
+                <Image src={avatar3Img} alt="avatar" sizes="32px" />
               </div>
               <span className="avatar-caption">Sustainable creativity.</span>
             </div>
