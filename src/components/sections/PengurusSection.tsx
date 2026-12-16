@@ -1,12 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   type PengurusMember,
   pengurus,
   pengurusPeriods,
 } from "../../data/pengurus";
-import Lanyard from "../ui/Lanyard/Lanyard";
+
+const Lanyard = dynamic(() => import("../ui/Lanyard/Lanyard"), { ssr: false });
 
 function initials(name: string) {
   return name
@@ -25,7 +28,7 @@ function PengurusCard({
   onSelect: (person: PengurusMember) => void;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
-  const showImage = Boolean(person.image) && !imageFailed;
+  const imageSrc = !imageFailed ? person.image : undefined;
 
   return (
     <button
@@ -35,13 +38,13 @@ function PengurusCard({
       aria-label={`Lihat detail ${person.name}, ${person.role}`}
     >
       <div className="pengurus-portrait">
-        {showImage ? (
-          <img
-            src={person.image}
+        {imageSrc ? (
+          <Image
+            src={imageSrc}
             alt={`Foto ${person.name}`}
-            width={480}
-            height={600}
-            loading="lazy"
+            width={240}
+            height={300}
+            sizes="(max-width: 639px) 45vw, 240px"
             onError={() => setImageFailed(true)}
           />
         ) : (

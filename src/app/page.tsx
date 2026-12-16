@@ -1,13 +1,13 @@
 "use client";
 
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import "../styles/landing.css";
 import { MobileDrawer, SiteFooter, StickyNav } from "../components/layout";
-import { LightboxModal } from "../components/modals";
 import {
   AboutSection,
   HeroSection,
@@ -19,12 +19,21 @@ import {
 } from "../components/sections";
 import type { LightboxItem } from "../types/lightbox";
 
+const LightboxModal = dynamic(
+  () =>
+    import("../components/modals/LightboxModal").then(
+      (mod) => mod.LightboxModal,
+    ),
+  { ssr: false },
+);
+
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export default function Home() {
-  const [stickyVisible, setStickyVisible] = useState(false);
+  const [navFloating, setNavFloating] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
 
@@ -44,16 +53,17 @@ export default function Home() {
     lenisRef.current = lenis;
 
     const onScroll = ({ scroll }: { scroll: number }) => {
-      setStickyVisible(scroll > 350);
+      setNavFloating(scroll > 32);
       ScrollTrigger.update();
     };
     lenis.on("scroll", onScroll);
     onScroll({ scroll: window.scrollY });
 
-    let rafId = requestAnimationFrame(function raf(time) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    });
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
 
     const onAnchorClick = (event: MouseEvent) => {
       const anchor = (event.target as Element | null)?.closest?.(
@@ -76,7 +86,7 @@ export default function Home() {
     window.addEventListener("lenis:start", onLenisStart);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(onTick);
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener("lenis:stop", onLenisStop);
       window.removeEventListener("lenis:start", onLenisStart);
@@ -134,23 +144,25 @@ export default function Home() {
   return (
     <>
       <StickyNav
-        visible={stickyVisible}
-        onScrollTo={scrollToSection}
+        isFloating={navFloating}
+        isHidden={navHidden}
         onOpenMenu={() => setMobileOpen(true)}
       />
       <MobileDrawer onClose={() => setMobileOpen(false)} />
-      <HeroSection onOpenMenu={() => setMobileOpen(true)} />
+      <HeroSection />
       <AboutSection />
       <PortfolioSection
         onScrollTo={scrollToSection}
         onOpenLightbox={setLightbox}
       />
-      <ProgramKerjaSection />
+      <ProgramKerjaSection onHideNavChange={setNavHidden} />
       <ShowcaseSection onOpenLightbox={setLightbox} />
       <WhyUsSection />
       <PengurusSection />
       <SiteFooter />
-      <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
+      {lightbox ? (
+        <LightboxModal item={lightbox} onClose={() => setLightbox(null)} />
+      ) : null}
     </>
   );
 }

@@ -76,7 +76,11 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
         <Icon name="close" size={24} />
       </button>
       <div className="lightbox-content">
-        <img id="lightboxImg" src={item.src} alt="Project Preview" />
+        <img
+          id="lightboxImg"
+          src={item.src}
+          alt={item.caption || "Project Preview"}
+        />
         <p id="lightboxCaption">{item.caption}</p>
       </div>
     </div>
