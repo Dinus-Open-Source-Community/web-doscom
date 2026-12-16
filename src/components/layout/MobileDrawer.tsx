@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { navigationItems } from "../../data/navigation";
 import { Icon } from "../ui";
 
@@ -44,6 +45,10 @@ export function MobileDrawer({ onClose }: MobileDrawerProps) {
                 <Icon name="arrow-right" size={18} />
               </a>
             ))}
+            <Link href="/login" className="nav-link" onClick={onClose}>
+              <span>Masuk</span>
+              <Icon name="arrow-right" size={18} />
+            </Link>
           </nav>
         </div>
 

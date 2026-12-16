@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { navigationItems } from "../../data/navigation";
 import { Icon } from "../ui";
 
@@ -44,6 +45,9 @@ export function StickyNav({
           </div>
 
           <div className="sticky-nav-actions">
+            <Link href="/login" className="sticky-nav-login">
+              Masuk
+            </Link>
             <a
               href="mailto:doscom.go@gmail.com?subject=Gabung%20DOSCOM"
               className="sticky-cta-btn"

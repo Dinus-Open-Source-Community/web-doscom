@@ -14,7 +14,9 @@ export type IconName =
   | "linkedin"
   | "instagram"
   | "github"
-  | "mail";
+  | "mail"
+  | "chevron-up-down"
+  | "logout";
 
 const iconPaths: Record<IconName, ReactNode> = {
   "arrow-right-up": <path d="M7 17 17 7M9 7h8v8" />,
@@ -71,6 +73,15 @@ const iconPaths: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
+    </>
+  ),
+  "chevron-up-down": (
+    <path d="m8.5 9.5 3.5-3.5 3.5 3.5M8.5 14.5 12 18l3.5-3.5" />
+  ),
+  logout: (
+    <>
+      <path d="M15 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2" />
+      <path d="M11 12h10m-3-3 3 3-3 3" />
     </>
   ),
 };
